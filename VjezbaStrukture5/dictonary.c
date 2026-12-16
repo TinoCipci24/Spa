@@ -6,9 +6,9 @@
 static Word* newWord(const char* str, int count)
 {
 	Word* w = (Word*)malloc(sizeof(Word));
-	if (w == NULL)
+	if (w == NULL) {
 		return NULL;
-
+	}
 	w->word = (char*)malloc(strlen(str) + 1);
 	if (w->word == NULL)
 	{
@@ -31,9 +31,9 @@ static void freeWord(Word* w)
 Dictionary create()
 {
 	Dictionary d = (Dictionary)malloc(sizeof(Word));
-	if (d == NULL)
+	if (d == NULL) {
 		return NULL;
-
+	}
 	d->word = NULL;
 	d->count = 0;
 	d->next = NULL;
@@ -45,23 +45,20 @@ void add(Dictionary dict, char* str)
 	Word* prev = dict;
 	Word* cur = dict->next;
 	Word* w;
-
 	while (cur != NULL && strcmp(cur->word, str) < 0)
 	{
 		prev = cur;
 		cur = cur->next;
 	}
-
 	if (cur != NULL && strcmp(cur->word, str) == 0)
 	{
 		cur->count++;
 		return;
 	}
-
 	w = newWord(str, 1);
-	if (w == NULL)
+	if (w == NULL) {
 		return;
-
+	}
 	w->next = cur;
 	prev->next = w;
 }
@@ -69,8 +66,9 @@ void add(Dictionary dict, char* str)
 void print(Dictionary dict)
 {
 	Word* p;
-	for (p = dict->next; p != NULL; p = p->next)
+	for (p = dict->next; p != NULL; p = p->next) {
 		printf("%s: %d\n", p->word, p->count);
+	}
 }
 
 void destroy(Dictionary dict)
