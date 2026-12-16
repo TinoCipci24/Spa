@@ -1,0 +1,355 @@
+Word* najduza(Dictionary d)
+{
+	if (d == NULL) {
+		return NULL;
+	}
+	Word* izlaz = NULL;
+	for (Word* p = d->next; p != NULL; p = p->next) {
+		if (izlaz == NULL || strlen(p->word) > strlen(izlaz->word)) {
+			izlaz = p;
+		}
+	}
+	return izlaz;
+}
+
+int broj_rijeci(Dictionary d)
+{
+	if (d == NULL) {
+		return 0;
+	}
+	int n = 0;
+	for (Word* p = d->next; p != NULL; p = p->next) {
+		n++;
+	}
+	return n;
+}
+
+int broj_kountova(Dictionary d)
+{
+	if (d == NULL) {
+		return 0;
+	}
+	int n = 0;
+	for (Word* p = d->next; p != NULL; p = p->next) {
+		n += p->count;
+	}
+	return n;
+}
+
+void DodajNaPocetak(Dictionary d, const char* s)
+{
+	if (d == NULL || s == NULL) {
+		return;
+	}
+	Word* w = newWord(s, 1);
+	if (w == NULL) {
+		return;
+	}
+	w->next = d->next;
+	d->next = w;
+}
+
+void DodajNaKraj(Dictionary d, const char* s)
+{
+	if (d == NULL || s == NULL) {
+		return;
+	}
+	Word* w = newWord(s, 1);
+	if (w == NULL) {
+		return;
+	}
+	Word* p = d;
+	while (p->next != NULL) {
+		p = p->next;
+	}
+	p->next = w;
+}
+
+void DodajPrijeOdredenog(Dictionary d, const char* target, const char* s)
+{
+	if (d == NULL || target == NULL || s == NULL) {
+		return;
+	}
+	Word* prev = d;
+	Word* cur = d->next;
+	while (cur != NULL && strcmp(cur->word, target) != 0) {
+		prev = cur;
+		cur = cur->next;
+	}
+	if (cur == NULL) {
+		return;
+	}
+	Word* w = newWord(s, 1);
+	if (w == NULL) {
+		return;
+	}
+	w->next = cur;
+	prev->next = w;
+}
+
+void NaOdredeniIndeks(Dictionary d, int indeks, const char* s)
+{
+	if (d == NULL || s == NULL || indeks < 0) {
+		return;
+	}
+	Word* prev = d;
+	for (int j = 0; j < indeks && prev->next != NULL; j++) {
+		prev = prev->next;
+	}
+	Word* w = newWord(s, 1);
+	if (w == NULL) {
+		return;
+	}
+	w->next = prev->next;
+	prev->next = w;
+}
+
+void izbrisiPocetak(Dictionary d)
+{
+	if (d == NULL) {
+		return;
+	}
+	Word* prva = d->next;
+	if (prva == NULL) {
+		return;
+	}
+	d->next = prva->next;
+	freeWord(prva);
+}
+
+void izbrisiZadnji(Dictionary d)
+{
+	if (d == NULL) {
+		return;
+	}
+	Word* prev = d;
+	Word* cur = d->next;
+	if (cur == NULL) {
+		return;
+	}
+	while (cur->next != NULL) {
+		prev = cur;
+		cur = cur->next;
+	}
+	prev->next = NULL;
+	freeWord(cur);
+}
+
+void izbrisiOdredenu(Dictionary d, const char* target)
+{
+	if (d == NULL || target == NULL) {
+		return;
+	}
+	Word* prev = d;
+	Word* cur = d->next;
+	while (cur != NULL && strcmp(cur->word, target) != 0) {
+		prev = cur;
+		cur = cur->next;
+	}
+	if (cur == NULL) {
+		return;
+	}
+	prev->next = cur->next;
+	freeWord(cur);
+}
+
+void reverse(Dictionary d)
+{
+	if (d == NULL) {
+		return;
+	}
+	Word* prev = NULL;
+	Word* cur = d->next;
+	while (cur != NULL) {
+		Word* next = cur->next;
+		cur->next = prev;
+		prev = cur;
+		cur = next;
+	}
+	d->next = prev;
+}
+
+void izbrisiVeceOd10(Dictionary d)
+{
+	if (d == NULL) {
+		return;
+	}
+	Word* prev = d;
+	Word* cur = d->next;
+	while (cur != NULL) {
+		if (strlen(cur->word) > 10) {
+			prev->next = cur->next;
+			freeWord(cur);
+			cur = prev->next;
+		}
+		else {
+			prev = cur;
+			cur = cur->next;
+		}
+	}
+}
+
+void IzbrisiZadnjihN(Dictionary d, int n)
+{
+	if (d == NULL || n <= 0) {
+		return;
+	}
+	int len = 0;
+	for (Word* p = d->next; p != NULL; p = p->next) {
+		len++;
+	}
+	if (len == 0) {
+		return;
+	}
+	if (n > len) {
+		n = len;
+	}
+	Word* prev = d;
+	for (int k = 0; k < len - n; k++) {
+		prev = prev->next;
+	}
+	Word* cur = prev->next;
+	prev->next = NULL;
+	while (cur != NULL) {
+		Word* next = cur->next;
+		freeWord(cur);
+		cur = next;
+	}
+}
+
+void addBeforeLong(Dictionary d, const char* s)
+{
+	if (d == NULL || s == NULL) {
+		return;
+	}
+	Word* prev = d;
+	Word* cur = d->next;
+	while (cur != NULL) {
+		if (strlen(cur->word) > 10) {
+			Word* w = newWord(s, 1);
+			if (w == NULL) {
+				return;
+			}
+			w->next = cur;
+			prev->next = w;
+		}
+		prev = cur;
+		cur = cur->next;
+	}
+}
+
+void SKrajaNaPocetak(Dictionary d)
+{
+	if (d == NULL) {
+		return;
+	}
+	Word* prev = d;
+	Word* cur = d->next;
+	if (cur == NULL || cur->next == NULL) {
+		return;
+	}
+	while (cur->next != NULL) {
+		prev = cur;
+		cur = cur->next;
+	}
+	prev->next = NULL;
+	cur->next = d->next;
+	d->next = cur;
+}
+
+Dictionary NovaZaVeceOd10(Dictionary d)
+{
+	if (d == NULL) {
+		return NULL;
+	}
+	Word* prev = d;
+	Word* cur = d->next;
+	Dictionary izlaz = create();
+	if (izlaz == NULL) {
+		return NULL;
+	}
+	Word* tail = izlaz;
+	while (cur != NULL) {
+		if (strlen(cur->word) > 10) {
+			prev->next = cur->next;
+			cur->next = NULL;
+			tail->next = cur;
+			tail = cur;
+			cur = prev->next;
+		}
+		else {
+			prev = cur;
+			cur = cur->next;
+		}
+	}
+	return izlaz;
+}
+
+void swapFirstLast(Dictionary d)
+{
+	if (d == NULL) {
+		return;
+	}
+	Word* first = d->next;
+	if (first == NULL || first->next == NULL) {
+		return;
+	}
+	Word* last = first;
+	while (last->next != NULL) {
+		last = last->next;
+	}
+	char* tw = first->word;
+	first->word = last->word;
+	last->word = tw;
+	int tc = first->count;
+	first->count = last->count;
+	last->count = tc;
+}
+
+Dictionary KopirajUNovu(Dictionary d, int n)
+{
+	if (d == NULL || n <= 0) {
+		return create();
+	}
+	Dictionary novi = create();
+	if (novi == NULL) {
+		return NULL;
+	}
+	Word* tail = novi;
+	for (Word* p = d->next; p != NULL && n > 0; p = p->next, n--) {
+		Word* w = newWord(p->word, p->count);
+		if (w == NULL) {
+			destroy(novi);
+			return NULL;
+		}
+		tail->next = w;
+		tail = w;
+	}
+	return novi;
+}
+
+void izbrisiKojaNajvisePojavljuje(Dictionary d) {
+	Word* prev = d;
+	Word* cur = d->next;
+	Word* najvise = NULL;
+	Word* prevNajvise = NULL;
+	if (cur == NULL) {
+		return;
+	}
+
+	while (cur != NULL) {
+		if (najvise == NULL || najvise->count < cur->count) {
+			najvise = cur;
+			prevNajvise = prev;
+		}
+		prev = cur;
+		cur = cur->next;
+	}
+
+	if (najvise == NULL) {
+		return;
+	}
+	
+	prevNajvise->next = najvise->next;
+	freeWord(najvise);
+}
